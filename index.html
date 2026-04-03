@@ -2,68 +2,122 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Salary App Pro</title>
+<title>Salary Pro</title>
 <style>
-body{font-family:Arial;margin:0;background:#f2f4f8}
-.header{background:#222;color:#fff;padding:12px;text-align:center}
-.nav{display:flex;background:#fff}
-.nav button{flex:1;padding:10px;border:none;background:#eee}
-.nav button.active{background:#222;color:#fff}
-
-.page{display:none;padding:10px}
-.page.active{display:block}
-
-.card{background:#fff;padding:10px;margin:8px 0;border-radius:8px}
-
-input,select,button{
-padding:8px;margin:5px 0;width:100%;
-border-radius:6px;border:1px solid #ccc
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(180deg,#6a5acd,#7b68ee);
+color:#333;
 }
 
-button{background:#222;color:#fff;border:none}
+/* Header */
+.header{
+background:#fff;
+margin:10px;
+padding:15px;
+border-radius:15px;
+text-align:center;
+font-weight:bold;
+}
 
-table{width:100%;border-collapse:collapse}
-th,td{border:1px solid #ddd;padding:6px;text-align:center}
+.btn{
+display:block;
+margin:15px;
+padding:15px;
+border-radius:12px;
+text-align:center;
+font-weight:bold;
+font-size:16px;
+}
 
-.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.box{background:#222;color:#fff;padding:10px;border-radius:6px;text-align:center}
+.emp{background:#1abc9c;color:#fff}
+.daily{background:#fff;border:3px solid #00c3ff}
+.summary{background:#fff;border:3px solid purple}
+.month{background:#fff;border:3px solid orange}
+
+.page{display:none;padding:10px}
+.active{display:block}
+
+.card{
+background:#fff;
+padding:10px;
+margin:10px;
+border-radius:10px;
+}
+
+input,select{
+width:100%;
+padding:8px;
+margin:5px 0;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:#fff;
+}
+
+td{
+border:1px solid #ddd;
+padding:6px;
+text-align:center;
+}
 </style>
 </head>
 <body>
-<div class="header">Salary App Pro</div>
-<div class="nav">
-<button onclick="show('dash')" id="b1">Dashboard</button>
-<button onclick="show('emp')" id="b2">Employees</button>
-<button onclick="show('sal')" id="b3">Salary</button>
+<!-- HOME -->
+<div id="home" class="active">
+<div class="header">
+SUPER MARKET<br>
+📞 7204676759<br>
+Month:
+<select id="month">
+<option>Jan</option><option>Feb</option><option>Mar</option>
+<option>Apr</option><option>May</option><option>Jun</option>
+<option>Jul</option><option>Aug</option><option>Sep</option>
+<option>Oct</option><option>Nov</option><option>Dec</option>
+</select>
 </div>
-<!-- DASHBOARD -->
-<div id="dash" class="page active">
-<div class="dashboard">
-<div class="box">Employees<br><span id="d1">0</span></div>
-<div class="box">Salary<br><span id="d2">0</span></div>
-<div class="box">Expense<br><span id="d3">0</span></div>
-<div class="box">Net<br><span id="d4">0</span></div>
+  <div class="btn emp" onclick="show('emp')">👥 EMPLOYEES</div>
+<div class="btn daily" onclick="show('daily')">📅 DAILY ENTRY</div>
+<div class="btn summary" onclick="show('summary')">📊 SALARY SUMMARY</div>
+<div class="btn month" onclick="show('report')">📋 MONTHLY STATEMENT</div>
 </div>
-</div>
-<!-- EMPLOYEE -->
+<!-- EMPLOYEES -->
 <div id="emp" class="page">
 <div class="card">
 <input id="ename" placeholder="Employee name">
-<button onclick="addEmp()">Add Employee</button>
+<button onclick="addEmp()">Add</button>
 <ul id="elist"></ul>
+<button onclick="back()">⬅ Back</button>
 </div>
 </div>
-<!-- SALARY -->
-<div id="sal" class="page">
+<!-- DAILY -->
+<div id="daily" class="page">
 <div class="card">
 <select id="empSelect"></select>
-<input id="rate" value="1000" placeholder="Rate">
+<input id="rate" value="1000">
 <button onclick="build()">Load Days</button>
 </div>
 <table id="t"></table>
+<button onclick="back()">⬅ Back</button>
+</div>
+<!-- SUMMARY -->
+<div id="summary" class="page">
 <div class="card">
-Total: ₹ <span id="total">0</span>
-<button onclick="save()">Save</button>
+Total Salary: ₹ <span id="total">0</span>
+<button onclick="back()">⬅ Back</button>
+</div>
+</div>
+<!-- REPORT -->
+<div id="report" class="page">
+<div class="card">
+Monthly Report<br>
+<div id="reportData"></div>
+<button onclick="back()">⬅ Back</button>
 </div>
 </div>
 <script>
@@ -71,16 +125,20 @@ let data=JSON.parse(localStorage.getItem("pro")||"{}");
 if(!data.emps)data.emps=[];
 
 function show(p){
-document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll(".page,#home").forEach(x=>x.classList.remove("active"));
 document.getElementById(p).classList.add("active");
+}
+
+function back(){
+show("home");
 }
 
 function addEmp(){
 let n=ename.value;
-if(n){data.emps.push(n);ename.value="";saveData();loadEmp();}
+if(n){data.emps.push(n);ename.value="";save();load();}
 }
 
-function loadEmp(){
+function load(){
 elist.innerHTML="";
 empSelect.innerHTML="";
 data.emps.forEach(e=>{
@@ -89,7 +147,6 @@ let o=document.createElement("option");
 o.text=e;
 empSelect.add(o);
 });
-updateDash();
 }
 
 function build(){
@@ -105,41 +162,12 @@ t.innerHTML+=`<tr>
 }
 
 function save(){
-let r=Number(rate.value),total=0;
-let rows=document.querySelectorAll("#t tr");
-
-rows.forEach(row=>{
-let a=row.children[1].children[0].value;
-let e=Number(row.children[2].children[0].value);
-let n=0;
-if(a=="P"){n=r-e;total+=n;}
-row.children[3].innerText=n;
-});
-
-totalSpan=total;
-document.getElementById("total").innerText=total;
-data[empSelect.value]=total;
-saveData();
-updateDash();
-}
-
-function updateDash(){
-let s=0;
-Object.keys(data).forEach(k=>{
-if(k!="emps") s+=data[k];
-});
-d1.innerText=data.emps.length;
-d2.innerText=s;
-d3.innerText=0;
-d4.innerText=s;
-}
-
-function saveData(){
 localStorage.setItem("pro",JSON.stringify(data));
 }
 
-loadEmp();
+load();
 </script>
 </body>
 </html>
 :::
+
