@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salary App</title>
+<style>
+body{font-family:Arial;padding:10px}
+.card{background:#fff;padding:10px;margin:5px;border-radius:8px}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ddd;padding:5px;text-align:center}
+</style>
+</head>
+<body>
+<h3>Salary App</h3>
+<div class="card">
+Rate: <input id="rate" value="1000"><br>
+<button onclick="calc()">Calculate</button>
+</div>
+<table id="t"></table>
+<div class="card">
+Final: ₹ <span id="f">0</span>
+</div>
+<script>
+let t=document.getElementById("t");
+
+for(let i=1;i<=30;i++){
+ t.innerHTML+=`<tr>
+ <td>${i}</td>
+ <td><select><option>P</option><option>A</option></select></td>
+ <td><input value="0"></td>
+ <td class="n">0</td>
+ </tr>`;
+}
+
+function calc(){
+ let r=Number(rate.value),total=0;
+
+ document.querySelectorAll("tr").forEach(row=>{
+  let a=row.children[1]?.children[0]?.value;
+  let e=Number(row.children[2]?.children[0]?.value);
+  let n=0;
+
+  if(a=="P"){n=r-e;total+=n;}
+  if(row.children[3]) row.children[3].innerText=n;
+ });
+
+ f.innerText=total;
+}
+</script>
+</body>
+</html>
+:::
